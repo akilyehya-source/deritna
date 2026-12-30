@@ -1,0 +1,35 @@
+// Ties the additions together: the forest, its caves, the ski centre, the police posts and the state farm
+import {THREE,U,clamp,TAU} from './core.js';
+import * as W from './world.js';
+import * as A from './arch.js';
+import {Woods,WR,PT,TR,pathD,inF} from './woods.js';
+import {Caves,CV} from './caves.js';
+import {Traffic} from './traffic.js';
+import {Works} from './works.js';
+import {Farm} from './farm.js';
+import {Posts} from './posts.js';
+import {Ski} from './ski.js';
+import {More} from './more.js';
+import {carve} from './lake.js';
+import {level,OB,SP} from './sites2.js';
+import {IS,tint} from './isle.js';
+import {h} from './desk.js';
+import * as S from './audio.js';
+export class Wild{constructor(x){Object.assign(this,x);this.w=new Woods({scene:x.scene,g:x.g,cam:x.cam,mat:x.mats.m,q:x.q,st:x.st,life:x.life,regraph:x.regraph})}
+  async build(tick){const T=[performance.now()],m=()=>T.push(performance.now());this.w.build();m();this.cv=new Caves({scene:this.scene,g:this.g,cam:this.cam,mat:this.mats.m,st:this.st,woods:this.w,save:this.save,toast:this.toast,root:document.getElementById('xh'),sheet:this.ui.sheet,shut:this.ui.closeAll,ext:this.extGo,back:this.extOff});this.cv.mouths();m();await tick();const X=this;this.fa=new Farm({scene:X.scene,cam:X.cam,mat:X.mats.m,st:X.st,life:X.life,X:X.X,PL:X.P,woods:X.w,route:X.route,toast:X.toast,save:X.save,hud:X.hud,sheet:X.ui.sheet,shut:X.ui.closeAll,fade:X.ui.fade,place:X.place,setMode:X.setMode,fly:X.fly});for(const k in this.fa.d.lv)0;this.fa.build();for(const k of['cow','hen'])for(let i=0;i<this.fa.d.lv[k];i++)this.fa.herd(k);if(this.fa.on)this.mk({id:'sfarm',n:'مزرعة الدولة',x:this.fa.o.x,z:this.fa.o.z,big:4,r:80,y0:W.heightAt(this.fa.o.x,this.fa.o.z)+26});m();await tick();const base={scene:X.scene,cam:X.cam,mat:X.mats.m,st:X.st,life:X.life,PL:X.P,woods:X.w,toast:X.toast,save:X.save,hud:X.hud,sheet:X.ui.sheet,shut:X.ui.closeAll,fade:X.ui.fade,place:X.place,setMode:X.setMode,fly:X.fly,mk:X.mk,send:X.send,root:document.getElementById('xh'),ext:X.extGo,season:X.snow,exit:(x,z,y)=>X.extTo(x,z,y)};this.ps=new Posts(base);this.ps.build();m();await tick();this.sk=new Ski(base);this.sk.build();if(this.sk.ok)this.mk({id:'ski',n:'مركز التزلّج',x:this.sk.hp[0],z:this.sk.hp[1],big:4,r:60,y0:this.sk.hy+30});m();await tick();this.st.tf=Object.assign({w:[],sg:[],of:[]},this.st.tf||{});this.tf=new Traffic(base);this.life.drive=(...a)=>this.tf.drive(...a);this.wk=new Works({...base,place:undefined,tf:this.tf,matR:X.mats.r,forest:X.forest,units:X.units0,mine:X.mine0,suv:X.suv0,fa:this.fa});this.wk.build();this.fa.tf=this.tf;m();await tick();this.mo=new More({base,ps:this.ps,route:X.route,back:X.extOff,C:X.C,actx:X.actx,tf:this.tf,wk:this.wk,forest:X.forest,X:X.X,g:X.g});await this.mo.build(tick);this.mk({id:'tower',n:'برج الموج',x:-1936,z:1018,big:4,r:40,y0:46});this.mk({id:'lake',n:'بحيرة الغابة',x:1030,z:-2080,big:4,r:100,y0:W.heightAt(1030,-2080)+30});this.mk({id:'obs',n:'مرصد ديرتنا',x:OB.x,z:OB.z,big:4,r:50,y0:OB.y+34});this.mk({id:'isle',n:'الجزيرة العسكرية',x:IS.x,z:IS.z,big:4,r:120,y0:IS.y+40});this.mk({id:'space',n:'مركز الفضاء',x:SP.x,z:SP.z,big:4,r:90,y0:SP.y+112});m();A.XH.push((p,r,y)=>{if(p.x<700)return 0;const t=this.w.hit(p.x,p.z,r);if(!t||Math.abs(y-W.heightAt(p.x,p.z))>6)return 0;p.x+=t[0];p.z+=t[1];return 1});this.ms=T.map((t,i)=>i?Math.round(t-T[i-1]):0)}
+  dests(){return[{n:'الغابة',x:PT.hub[0],z:PT.hub[1]},{n:'كوخ الغابة',x:PT.cabin[0],z:PT.cabin[1]},{n:'شلال الغابة',x:PT.falls[0],z:PT.falls[1]},...(this.sk?.ok?[{n:'مركز التزلّج',x:this.sk.P(this.sk.hp,0,13)[0],z:this.sk.P(this.sk.hp,0,13)[1]}]:[]),...(this.fa?.on?[{n:'مزرعة الدولة',x:this.fa.P(0,60)[0],z:this.fa.P(0,60)[1]}]:[]),...(this.mo?.dests()||[])]}
+  update(dt,fr,f,o){if(this.cv?.on)o.hide=1;this.w.update(dt,fr,f,o);this.fa?.update(dt,fr,f,o);this.ps?.update(dt);this.sk?.update(dt,fr,o);this.wk?.update(dt,fr,o);this.mo?.update(dt,fr,f,o)}
+  cars(){return[...(this.fa?.cars()||[]),...(this.ps?.cars()||[]),...(this.mo?.fo?.cars()||[]),...(this.mo?.jz?.cars()||[])]}
+  label(id){if(this.mo?.label(id))return 1;if(id=='sfarm'){this.fa.ui();this.fly(this.fa.o.x,this.fa.o.z,190);return 1}if(id=='ski'){this.sk.ui2();this.fly(this.sk.hp[0],this.sk.hp[1],230);return 1}if(/^post/.test(id)){const o=this.ps.L.find(o=>'post'+o.q.i==id);if(o){this.fly(o.q.x,o.q.z,110);if(o.q.t>=1)this.ps.talk(o.q)}return 1}}
+  people(){return[...(this.fa?.people()||[]),...(this.ps?.people()||[]),...(this.wk?.people()||[]),...(this.mo?.people()||[])]}
+  act(s){s.go?.(s)}
+  /* names on the paper map */
+  marks(){const W0=[['الغابة والمغاير',PT.hub]];return[...W0.map(([n,p])=>({n,x:p[0],z:p[1]})),...(this.sk?.ok?[{n:'مركز التزلّج',x:this.sk.hp[0],z:this.sk.hp[1]}]:[]),...(this.fa?.on?[{n:'مزرعة الدولة',x:this.fa.o.x,z:this.fa.o.z}]:[]),...(this.mo?.marks()||[])]}
+  /* a list of the new places, with a way to each */
+  menu(){const go=(x,z,ry)=>()=>{this.ui.closeAll();this.ui.fade(()=>{this.P.on=1;this.place(x,z,ry);this.setMode('cit',1);this.P.yaw=ry+Math.PI})},to=(p,t)=>go(p[0],p[1],Math.atan2(t[0]-p[0],t[1]-p[1]));const near=(k)=>{const t=TR.find(t=>{const e=t.pts[t.pts.length-1];return Math.hypot(e[0]-PT[k][0],e[1]-PT[k][1])<3});const q=t.pts[Math.max(0,t.pts.length-5)];return to(q,PT[k])};const g=TR[0].pts[TR[0].pts.length-7],f=this.cv.found.bind(this.cv);const L=[...(this.mo?.rows()||[]),['الغابة','من البوابة، ممرات للسيارة وللمشي',to(g,PT.gate)],['الشلال','بركة وسياج خشب ومقاعد',to(PT.fallsN,PT.falls)],['كوخ الغابة','قعدة نار بين الشجر',to(PT.cabinN,PT.cabin)],...['c1','c2','c3'].map(k=>[CV[k].n,`${CV[k].d}. اكتشفت ${f(k)} من 5`,near(k)]),...(this.sk?.ok?[['مركز التزلّج','أوتيل، تلفريك، كراسي ومنحدرين',()=>this.sk.visit()]]:[]),...(this.fa?.on?[['مزرعة الدولة','أبقار وخيل ودجاج وتوزيع عالضيع',()=>this.fa.visit()]]:[])];this.ui.sheet('',r=>r.append(h('h2',{},'أماكن جديدة'),h('div',{cls:'list'},L.map(([n,d,go])=>h('button',{on:{click:()=>{S.start();go()}}},h('b',{},n),h('span',{},d)))),h('h3',{},'لون الغابة'),h('div',{cls:'row'},[['auto','حسب الفصل'],['fall','خريف دايماً'],['green','خضرا']].map(([k,n])=>h('button',{cls:this.st.wd.sea==k?'pri':'sec',on:{click:()=>{this.st.wd.sea=k;this.save();this.menu()}}},n))),h('p',{cls:'note'},'الجهة الشرقية من الغابة بتضل خريفية بكل الأوقات.'),h('div',{cls:'row'},h('button',{cls:'sec',on:{click:()=>this.cv.book()}},'دفتر الاكتشافات'),this.fa?.on?h('button',{cls:'sec',on:{click:()=>this.fa.ui()}},'إدارة المزرعة'):null)))}
+  paint(c){this.w.paint(c);tint(c)}
+  /* the paper map gets its own copy, so that nothing of this shows on the ground */
+  sheet(c){const n=document.createElement('canvas');n.width=c.width;n.height=c.height;n.getContext('2d').drawImage(c,0,0);this.mo?.paint(n);return n}}
+
+/* ground already given to buildings of this file, so that saved projects keep off it */
+export function reserve(st){for(const q of st.fo?.wh||[])W.occRect(q.x,q.z,20,30,q.ry,3,1);carve();level();Farm.reserve(st);for(const q of st.posts||[])W.occRect(q.x,q.z,20,17,q.ry,3,1)}
